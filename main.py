@@ -1,1 +1,19 @@
+class Calculator:
+    _characters_proccessed = 0
 
+    def _evaluateTokens(self):
+        pass
+
+
+    def evaluate(self):
+        tokens = []
+        # stuff
+        self._evaluateTokens(tokens)
+    
+
+if __name__ == "__main__":
+    c = Calculator()
+    print(f"{c.evaluate(input())}")
+
+
+    
