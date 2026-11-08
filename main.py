@@ -5,7 +5,7 @@ class Calculator:
         pass
 
 
-    def evaluate(self):
+    def evaluate(self, line):
         tokens = []
         # stuff
         return self._evaluateTokens(tokens)
