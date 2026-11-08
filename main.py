@@ -8,7 +8,7 @@ class Calculator:
     def evaluate(self):
         tokens = []
         # stuff
-        self._evaluateTokens(tokens)
+        return self._evaluateTokens(tokens)
     
 
 if __name__ == "__main__":
