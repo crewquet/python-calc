@@ -16,15 +16,15 @@ class Calculator:
         def push():
             nonlocal tokenWorkbench
             if tokenWorkbench["type"] == "Number":
-                tokens.append(Decimal(str(tokenWorkbench["token"])))
+                tokens.append(Decimal("".join(tokenWorkbench["token"])))
                 tokenWorkbench = {"type": None, "token": []}
                 return
             if tokenWorkbench["type"] == "Operator":
-                tokens.append(str(tokenWorkbench["token"]))
+                tokens.append("".join(tokenWorkbench["token"]))
                 tokenWorkbench = {"type": None, "token": []}
                 return
             if tokenWorkbench["type"] == "String":
-                tokens.append(str(tokenWorkbench["token"]))
+                tokens.append("".join(tokenWorkbench["token"]))
                 tokenWorkbench = {"type": None, "token": []}
                 return
 
