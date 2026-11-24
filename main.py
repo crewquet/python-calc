@@ -2,7 +2,7 @@ from decimal import Decimal
 
 class Calculator:
     _characters_proccessed = 0
-    SIMPLE_OPERATORS = ["+", "-", "*", "/"]
+    SIMPLE_OPERATORS = ["+", "-", "*", "/", "^"]
 
     def _evaluateTokens(self, tokens: list) -> list:
         return tokens
@@ -44,9 +44,11 @@ class Calculator:
             character = line[self._characters_proccessed]
             if character == ")":
                 self._characters_proccessed += 1
+                if tokenWorkbench["token"]: push()
                 return self._evaluateTokens(tokens)
             if character == "(":
                 self._characters_proccessed += 1
+                if tokenWorkbench["token"]: push()
                 tokens.append(self.evaluate(line, reset=False))
                 continue
             if tokenWorkbench["type"] is not None and _possibleTypes(character) != tokenWorkbench["type"]:
@@ -78,7 +80,7 @@ class Calculator:
 
 if __name__ == "__main__":
     c = Calculator()
-    print(f"{c.evaluate(input("Enter an equation"))}")
+    print(f"{c.evaluate(input("Enter an equation: "))}")
 
 
     
