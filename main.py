@@ -11,8 +11,20 @@ class Calculator:
         tokens = []
         tokenWorkbench = {"type": None, "token": []}
         def push():
+            nonlocal tokenWorkbench
             if tokenWorkbench.type == "Number":
                 tokens.append(Decimal(str(tokenWorkbench.token)))
+                tokenWorkbench = {"type": None, "token": []}
+                return
+            if tokenWorkbench.type == "Operator":
+                tokens.append(str(tokenWorkbench.token))
+                tokenWorkbench = {"type": None, "token": []}
+                return
+            if tokenWorkbench.type == "String":
+                tokens.append(str(tokenWorkbench.token))
+                tokenWorkbench = {"type": None, "token": []}
+                return
+
         return self._evaluateTokens(tokens)
     
 
