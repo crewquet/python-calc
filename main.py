@@ -4,8 +4,8 @@ class Calculator:
     _characters_proccessed = 0
     SIMPLE_OPERATORS = ["+", "-", "*", "/"]
 
-    def _evaluateTokens(self, tokens) -> Decimal:
-        pass
+    def _evaluateTokens(self, tokens: list) -> list:
+        return tokens
 
 
     def evaluate(self, line: str, reset = True) -> Decimal:
@@ -67,6 +67,8 @@ class Calculator:
                 tokenWorkbench["token"].append(character)
                 continue
 
+        if tokenWorkbench["token"]: push()
+
 
             
 
@@ -76,7 +78,7 @@ class Calculator:
 
 if __name__ == "__main__":
     c = Calculator()
-    print(f"{c.evaluate(input())}")
+    print(f"{c.evaluate(input("Enter an equation"))}")
 
 
     
