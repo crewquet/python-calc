@@ -28,6 +28,18 @@ class Calculator:
                 tokenWorkbench = {"type": None, "token": []}
                 return
 
+        def _possibleTypes(character: str) -> str:
+            if character.isnumeric() or character == ".":
+                return "Number"
+            if character in self.SIMPLE_OPERATORS:
+                return "Operator"
+            if character.isalpha():
+                return "String"
+            if character == "_":
+                if tokenWorkbench["type"] is None: raise ValueError("Underscore must come after a number or string")
+                return tokenWorkbench["type"]
+
+
         while self._characters_proccessed < len(line):
             character = line[self._characters_proccessed]
             if character == ")":
@@ -36,6 +48,7 @@ class Calculator:
             if character == "(":
                 self._characters_proccessed += 1
                 tokens.append(self.evaluate(line, reset=False))
+                continue
             if character in self.SIMPLE_OPERATORS:
                 tokenWorkbench["type"]
             
