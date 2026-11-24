@@ -1,9 +1,11 @@
 from decimal import Decimal
 
 class Calculator:
-    _characters_proccessed = 0
+    
     SIMPLE_OPERATORS = ["+", "-", "*", "/", "^"]
 
+    def __init__(self):
+        self._characters_proccessed = 0
     def _evaluateTokens(self, tokens: list) -> list:
         return tokens
 
