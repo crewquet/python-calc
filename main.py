@@ -10,20 +10,20 @@ class Calculator:
 
     def evaluate(self, line: str, reset = True) -> Decimal:
         tokens = []
-        tokenWorkbench = {"type": None, "token": []}
+        tokenWorkbench: dict[str | None, list[str]] = {"type": None, "token": []}
         if reset:
             self._characters_proccessed = 0
         def push():
             nonlocal tokenWorkbench
-            if tokenWorkbench.type == "Number":
+            if tokenWorkbench["type"] == "Number":
                 tokens.append(Decimal(str(tokenWorkbench["token"])))
                 tokenWorkbench = {"type": None, "token": []}
                 return
-            if tokenWorkbench.type == "Operator":
+            if tokenWorkbench["type"] == "Operator":
                 tokens.append(str(tokenWorkbench["token"]))
                 tokenWorkbench = {"type": None, "token": []}
                 return
-            if tokenWorkbench.type == "String":
+            if tokenWorkbench["type"] == "String":
                 tokens.append(str(tokenWorkbench["token"]))
                 tokenWorkbench = {"type": None, "token": []}
                 return
@@ -49,8 +49,25 @@ class Calculator:
                 self._characters_proccessed += 1
                 tokens.append(self.evaluate(line, reset=False))
                 continue
-            if character in self.SIMPLE_OPERATORS:
-                tokenWorkbench["type"]
+            if tokenWorkbench["type"] is not None and _possibleTypes(character) != tokenWorkbench["type"]:
+                push()
+            if _possibleTypes(character) == "Operator":
+                self._characters_proccessed += 1
+                tokenWorkbench["type"] = "Operator"
+                tokenWorkbench["token"].append(character)
+                continue
+            if _possibleTypes(character) == "Number":
+                self._characters_proccessed += 1
+                tokenWorkbench["type"] = "Number"
+                tokenWorkbench["token"].append(character)
+                continue
+            if _possibleTypes(character) == "String":
+                self._characters_proccessed += 1
+                tokenWorkbench["type"] = "String"
+                tokenWorkbench["token"].append(character)
+                continue
+
+
             
 
 
