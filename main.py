@@ -69,6 +69,7 @@ class Calculator:
         i = 0
         while i < len(tokens):
             if tokens[i] in self.functions.keys():
+                print(tokens[i+1])
                 nextToken = tokens[i+1] if type(tokens[i+1]) is tuple else (tokens[i+1],)
                 newTokens.append(self.functions[tokens[i]](*nextToken))
                 i+=1
@@ -76,15 +77,16 @@ class Calculator:
                 newTokens.append(tokens[i])
             i+=1
         return newTokens
-    def _evaluateTokens(self, tokens: list) -> list:
-        output = self._parseVariables(tokens)
+    def _evaluateTokens(self, tokens: list) -> tuple | Decimal:
+        output = tuple(tokens)
+        output = self._parseVariables(output)
         output = self._parseFunctions(output)
         # output = self._parse_power(output)
         # output = self._parse_juxtaposition(output) # implicit multiplication
         # output = self._parse_factor(output)
         # output = self._parse_term(output)
         # output = self._parse_expression(output)
-        return [x for x in output if x == ","] if "," in output else output[0]
+        return tuple([x for x in output if x != ","]) if "," in output else output[0]
 
     def _parse_expression(self, tokens):
         """
