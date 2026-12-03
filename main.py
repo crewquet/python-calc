@@ -1,8 +1,25 @@
 from decimal import Decimal
+import math
 
 class Calculator:
     
     SIMPLE_OPERATORS = ["+", "-", "*", "/", "^"]
+
+    vars = {
+        "e": Decimal(math.e),
+        "pi": Decimal(math.pi),
+        "π": Decimal(math.pi),
+        "tau": Decimal(math.tau),
+        "τ": Decimal(math.tau),
+        "Infinity": Decimal("Inf"),
+        "Inf": Decimal("Inf"),
+        "∞": Decimal("Inf"),
+        "phi": (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2,
+        "Φ": vars["phi"],
+        "φ": vars["phi"],
+        "ϕ": vars["phi"],
+        "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
+    }
 
     def __init__(self):
         self._characters_proccessed = 0
@@ -12,22 +29,28 @@ class Calculator:
 
     def evaluate(self, line: str, reset = True) -> Decimal:
         tokens = []
-        tokenWorkbench: dict[str | None, list[str]] = {"type": None, "token": []}
+        currentTokenType = None
+        currentToken = []
+        # tokenWorkbench: dict[str | None, list[str]] = {"type": None, "token": []}
         if reset:
             self._characters_proccessed = 0
         def push():
-            nonlocal tokenWorkbench
-            if tokenWorkbench["type"] == "Number":
-                tokens.append(Decimal("".join(tokenWorkbench["token"])))
-                tokenWorkbench = {"type": None, "token": []}
+            nonlocal currentTokenType
+            nonlocal currentToken
+            if currentTokenType == "Number":
+                tokens.append(Decimal("".join(currentToken)))
+                currentTokenType = None
+                currentToken = []
                 return
-            if tokenWorkbench["type"] == "Operator":
-                tokens.append("".join(tokenWorkbench["token"]))
-                tokenWorkbench = {"type": None, "token": []}
+            if currentTokenType == "Operator":
+                tokens.append("".join(currentToken))
+                currentTokenType = None
+                currentToken = []
                 return
-            if tokenWorkbench["type"] == "String":
-                tokens.append("".join(tokenWorkbench["token"]))
-                tokenWorkbench = {"type": None, "token": []}
+            if currentTokenType == "String":
+                tokens.append("".join(currentToken))
+                currentTokenType = None
+                currentToken = []
                 return
 
         def _possibleTypes(character: str) -> str:
@@ -38,40 +61,48 @@ class Calculator:
             if character.isalpha():
                 return "String"
             if character == "_":
-                if tokenWorkbench["type"] is None: raise ValueError("Underscore must come after a number or string")
-                return tokenWorkbench["type"]
+                if currentTokenType is None: raise ValueError("Underscore must come after a number or string")
+                return currentTokenType
 
 
         while self._characters_proccessed < len(line):
             character = line[self._characters_proccessed]
+            if character.isspace():
+                self._characters_proccessed += 1
+                push()
+                continue
+            if character == ",":
+                self._characters_proccessed += 1
+                push()
+                continue
             if character == ")":
                 self._characters_proccessed += 1
-                if tokenWorkbench["token"]: push()
+                push()
                 return self._evaluateTokens(tokens)
             if character == "(":
                 self._characters_proccessed += 1
-                if tokenWorkbench["token"]: push()
+                push()
                 tokens.append(self.evaluate(line, reset=False))
                 continue
-            if tokenWorkbench["type"] is not None and _possibleTypes(character) != tokenWorkbench["type"]:
+            if currentTokenType is not None and _possibleTypes(character) != currentTokenType:
                 push()
             if _possibleTypes(character) == "Operator":
                 self._characters_proccessed += 1
-                tokenWorkbench["type"] = "Operator"
-                tokenWorkbench["token"].append(character)
+                currentTokenType = "Operator"
+                currentToken.append(character)
                 continue
             if _possibleTypes(character) == "Number":
                 self._characters_proccessed += 1
-                tokenWorkbench["type"] = "Number"
-                tokenWorkbench["token"].append(character)
+                currentTokenType = "Number"
+                currentToken.append(character)
                 continue
             if _possibleTypes(character) == "String":
                 self._characters_proccessed += 1
-                tokenWorkbench["type"] = "String"
-                tokenWorkbench["token"].append(character)
+                currentTokenType = "String"
+                currentToken.append(character)
                 continue
 
-        if tokenWorkbench["token"]: push()
+        if currentToken: push()
 
 
             
