@@ -32,8 +32,26 @@ class Calculator:
 
     def __init__(self):
         self._characters_proccessed = 0
+
+    def _parseVariables(self, tokens: list) -> list:
+        return [self.vars[token] if token in self.vars.keys() else token for token in tokens]
+
+    def _parseFunctions(self, tokens: list) -> list:
+        newTokens = []
+        i = 0
+        while i < len(tokens):
+            if tokens[i] in self.functions.keys():
+                nextToken = tokens[i+1] if type(tokens[i+1]) is tuple else (tokens[i+1],)
+                newTokens.append(self.functions[tokens[i]](*nextToken))
+                i+=1
+            else:
+                newTokens.append(tokens[i])
+            i+=1
+        return newTokens
     def _evaluateTokens(self, tokens: list) -> list:
-        return tokens
+        output = self._parseVariables(tokens)
+        output = self._parseFunctions(output)
+        return output
 
 
     def evaluate(self, line: str, reset = True) -> Decimal:
