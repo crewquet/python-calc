@@ -1,10 +1,11 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Context, Decimal, ROUND_HALF_UP
 import math
 import re
 
 
 
 class Calculator:
+
     
     SIMPLE_OPERATORS = ["+", "-", "*", "/", "^"]
 
@@ -25,13 +26,47 @@ class Calculator:
         "arccos": math.acos,
         "arctan": math.atan,
         "abs": abs,
-        "round": lambda x, y = Decimal("0"): x.quantize(Decimal(10)**(-y)),
+        "round": lambda x, ndigits = Decimal("0"): x.quantize(Decimal(f'1E-{ndigits}'), rounding= ROUND_HALF_UP),
         "ln": lambda x: math.log(x),
-        "log": lambda x, base = 10: math.log(x, base)
+        "log": lambda x, base = 10: math.log(x, base),
+        "sqrt": lambda x: x.sqrt(),
+        "cbrt": math.cbrt,
+        "exp": lambda x: x.exp(),
+        "ceil": math.ceil,
     }
 
     def __init__(self):
         self._characters_proccessed = 0
+        self.context = Context()
+        self.vars = {
+            "e": Decimal(math.e),
+            "pi": Decimal(math.pi),
+            "tau": Decimal(math.tau),
+            "Infinity": Decimal("Inf"),
+            "Inf": Decimal("Inf"),
+            "phi": (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2,
+            "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
+        }
+        self.functions = {
+            "sin": math.sin,
+            "cos": math.cos,
+            "tan": math.tan,
+            "arcsin": math.asin,
+            "arccos": math.acos,
+            "arctan": math.atan,
+            "abs": self.context.abs,
+            "round": lambda x, ndigits = Decimal("0"): x.quantize(Decimal(f'1E-{ndigits}'), rounding= ROUND_HALF_UP),
+            "ln": self.context.ln,
+            "log": lambda x, base = 10: math.log(x, base),
+            "sqrt": self.context.sqrt,
+            "cbrt": math.cbrt,
+            "exp": self.context.exp,
+            "ceil": math.ceil,
+            "quantize": self.context.quantize,
+            "remainder": self.context.remainder,
+            "pow": self.context.power,
+            "power": self.context.power,
+        }
 
     def _parseVariables(self, tokens: list) -> list:
         return [self.vars[token] if token in self.vars.keys() else token for token in tokens]
