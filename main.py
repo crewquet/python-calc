@@ -61,26 +61,26 @@ class Calculator:
             "power": self.context.power,
         }
 
-    def _parseVariables(self, tokens: list) -> list:
+    def _parse_variables(self, tokens: list) -> list:
         return [self.vars[token] if token in self.vars.keys() else token for token in tokens]
 
-    def _parseFunctions(self, tokens: list) -> list:
-        newTokens = []
+    def _parse_functions(self, tokens: list) -> list:
+        new_tokens = []
         i = 0
         while i < len(tokens):
             if tokens[i] in self.functions.keys():
                 print(tokens[i+1])
                 nextToken = tokens[i+1] if type(tokens[i+1]) is tuple else (tokens[i+1],)
-                newTokens.append(self.functions[tokens[i]](*nextToken))
+                new_tokens.append(self.functions[tokens[i]](*nextToken))
                 i+=1
             else:
-                newTokens.append(tokens[i])
+                new_tokens.append(tokens[i])
             i+=1
-        return newTokens
-    def _evaluateTokens(self, tokens: list) -> tuple | Decimal:
+        return new_tokens
+    def _evaluate_tokens(self, tokens: list) -> tuple | Decimal:
         output = tuple(tokens)
-        output = self._parseVariables(output)
-        output = self._parseFunctions(output)
+        output = self._parse_variables(output)
+        output = self._parse_functions(output)
         # output = self._parse_power(output)
         # output = self._parse_juxtaposition(output) # implicit multiplication
         # output = self._parse_factor(output)
@@ -200,46 +200,46 @@ class Calculator:
 
 
     def evaluate(self, line: str, reset = True) -> Decimal:
-        equalSignCount = len([i for i, c in enumerate(line) if c == "="])
-        if equalSignCount > 1:
+        equal_sign_count = len([i for i, c in enumerate(line) if c == "="])
+        if equal_sign_count > 1:
             raise SyntaxError("An expression may contain only 1 equals sign")
-        if equalSignCount == 1:
-            assignmentItems = line.split("=")
-            functionAssignment = re.search(r"([A-z_]+)\w*+\((.*)\)", line)
-            if functionAssignment:
+        if equal_sign_count == 1:
+            assignment_items = line.split("=")
+            function_assignment = re.search(r"([A-z_]+)\w*+\((.*)\)", line)
+            if function_assignment:
                 raise SyntaxError("Custom Functions are not supported at this time")
             else:
-                newVar = self.evaluate(assignmentItems[1])
-                self.vars[assignmentItems[0]] = newVar
-                return newVar
+                new_var = self.evaluate(assignment_items[1])
+                self.vars[assignment_items[0]] = new_var
+                return new_var
 
                 
         tokens = []
-        currentTokenType = None
-        currentToken = []
+        current_token_type = None
+        current_token = []
         # tokenWorkbench: dict[str | None, list[str]] = {"type": None, "token": []}
         if reset:
             self._characters_proccessed = 0
         def push():
-            nonlocal currentTokenType
-            nonlocal currentToken
-            if currentTokenType == "Number":
-                tokens.append(Decimal("".join(currentToken)))
-                currentTokenType = None
-                currentToken = []
+            nonlocal current_token_type
+            nonlocal current_token
+            if current_token_type == "Number":
+                tokens.append(Decimal("".join(current_token)))
+                current_token_type = None
+                current_token = []
                 return
-            if currentTokenType == "Operator":
-                tokens.append("".join(currentToken))
-                currentTokenType = None
-                currentToken = []
+            if current_token_type == "Operator":
+                tokens.append("".join(current_token))
+                current_token_type = None
+                current_token = []
                 return
-            if currentTokenType == "String":
-                tokens.append("".join(currentToken))
-                currentTokenType = None
-                currentToken = []
+            if current_token_type == "String":
+                tokens.append("".join(current_token))
+                current_token_type = None
+                current_token = []
                 return
 
-        def _possibleTypes(character: str) -> str:
+        def _possible_types(character: str) -> str:
             if character.isnumeric() or character == ".":
                 return "Number"
             if character in self.SIMPLE_OPERATORS:
@@ -247,8 +247,8 @@ class Calculator:
             if character.isalpha():
                 return "String"
             if character == "_":
-                if currentTokenType is None: raise ValueError("Underscore must come after a number or string")
-                return currentTokenType
+                if current_token_type is None: raise ValueError("Underscore must come after a number or string")
+                return current_token_type
             raise ValueError("Invalid Character")
 
 
@@ -266,37 +266,37 @@ class Calculator:
             if character == ")":
                 self._characters_proccessed += 1
                 push()
-                return self._evaluateTokens(tokens)
+                return self._evaluate_tokens(tokens)
             if character == "(":
                 self._characters_proccessed += 1
                 push()
                 tokens.append(self.evaluate(line, reset=False))
                 continue
-            if currentTokenType is not None and _possibleTypes(character) != currentTokenType:
+            if current_token_type is not None and _possible_types(character) != current_token_type:
                 push()
-            if _possibleTypes(character) == "Operator":
+            if _possible_types(character) == "Operator":
                 self._characters_proccessed += 1
-                currentTokenType = "Operator"
-                currentToken.append(character)
+                current_token_type = "Operator"
+                current_token.append(character)
                 continue
-            if _possibleTypes(character) == "Number":
+            if _possible_types(character) == "Number":
                 self._characters_proccessed += 1
-                currentTokenType = "Number"
-                currentToken.append(character)
+                current_token_type = "Number"
+                current_token.append(character)
                 continue
-            if _possibleTypes(character) == "String":
+            if _possible_types(character) == "String":
                 self._characters_proccessed += 1
-                currentTokenType = "String"
-                currentToken.append(character)
+                current_token_type = "String"
+                current_token.append(character)
                 continue
 
-        if currentToken: push()
+        if current_token: push()
 
 
             
 
 
-        return self._evaluateTokens(tokens)
+        return self._evaluate_tokens(tokens)
     
 
 if __name__ == "__main__":
