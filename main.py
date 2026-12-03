@@ -42,7 +42,7 @@ class Calculator:
             raise SyntaxError("An expression may contain only 1 equals sign")
         if equalSignCount == 1:
             assignmentItems = line.split("=")
-            functionAssignment = re.search(r"([A-z_]+)\w*+\((.*)\)")
+            functionAssignment = re.search(r"([A-z_]+)\w*+\((.*)\)", line)
             if functionAssignment:
                 raise SyntaxError("Custom Functions are not supported at this time")
             else:
@@ -139,6 +139,7 @@ class Calculator:
 if __name__ == "__main__":
     c = Calculator()
     print(f"{c.evaluate(input("Enter an equation: "))}")
+    print(f"{c.vars=}")
 
 
     
