@@ -98,6 +98,7 @@ class Calculator:
             if character == ",":
                 self._characters_proccessed += 1
                 push()
+                tokens.append(",")
                 continue
             if character == ")":
                 self._characters_proccessed += 1
