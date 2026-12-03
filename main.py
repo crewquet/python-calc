@@ -79,6 +79,11 @@ class Calculator:
     def _evaluateTokens(self, tokens: list) -> list:
         output = self._parseVariables(tokens)
         output = self._parseFunctions(output)
+        # output = self._parse_power(output)
+        # output = self._parse_juxtaposition(output) # implicit multiplication
+        # output = self._parse_factor(output)
+        # output = self._parse_term(output)
+        # output = self._parse_expression(output)
         return output
 
     def _parse_expression(self, tokens):
