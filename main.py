@@ -302,8 +302,11 @@ if __name__ == "__main__":
     c = Calculator()
     try:
         # Enter your calculation and evaluate it
-        enter_calculation = c.evaluate(input("Enter your calculation here: "))
-        print(f"{enter_calculation}")
+        while True:
+            enter_calculation = input('Enter your calculation here (or type "exit" to finish): ')
+            if enter_calculation.lower() == "exit":
+                break
+            print(f"{c.evaluate(enter_calculation)}")
     except (ValueError, ZeroDivisionError) as error:
         # Display an error instead of crashing
         print(f"Error: {error}")
