@@ -84,7 +84,7 @@ class Calculator:
         # output = self._parse_factor(output)
         # output = self._parse_term(output)
         # output = self._parse_expression(output)
-        return output
+        return [x for x in output if x == ","] if "," in output else output[0]
 
     def _parse_expression(self, tokens):
         """
