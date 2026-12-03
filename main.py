@@ -2,7 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import math
 import re
 
-PHI = (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2
+
 
 class Calculator:
     
@@ -11,16 +11,10 @@ class Calculator:
     vars = {
         "e": Decimal(math.e),
         "pi": Decimal(math.pi),
-        "π": Decimal(math.pi),
         "tau": Decimal(math.tau),
-        "τ": Decimal(math.tau),
         "Infinity": Decimal("Inf"),
         "Inf": Decimal("Inf"),
-        "∞": Decimal("Inf"),
-        "phi": PHI,
-        "Φ": PHI,
-        "φ": PHI,
-        "ϕ": PHI,
+        "phi": (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2,
         "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
     }
     functions = {
@@ -92,6 +86,7 @@ class Calculator:
             if character == "_":
                 if currentTokenType is None: raise ValueError("Underscore must come after a number or string")
                 return currentTokenType
+            raise ValueError("Invalid Character")
 
 
         while self._characters_proccessed < len(line):
