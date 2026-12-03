@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import math
 
 class Calculator:
@@ -19,6 +19,18 @@ class Calculator:
         "φ": vars["phi"],
         "ϕ": vars["phi"],
         "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
+    }
+    functions = {
+        "sin": math.sin,
+        "cos": math.cos,
+        "tan": math.tan,
+        "arcsin": math.asin,
+        "arccos": math.acos,
+        "arctan": math.atan,
+        "abs": abs,
+        "round": lambda x, y = Decimal("0"): x.quantize(Decimal(10)**(-y)),
+        "ln": lambda x: math.log(x),
+        "log": lambda x, base = 10: math.log(x, base)
     }
 
     def __init__(self):
