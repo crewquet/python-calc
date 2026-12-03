@@ -1,5 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 import math
+import re
 
 class Calculator:
     
@@ -40,6 +41,20 @@ class Calculator:
 
 
     def evaluate(self, line: str, reset = True) -> Decimal:
+        equalSignCount = len([i for i, c in enumerate(line) if c == "="])
+        if equalSignCount > 1:
+            raise SyntaxError("An expression may contain only 1 equals sign")
+        if equalSignCount == 1:
+            assignmentItems = line.split("=")
+            functionAssignment = re.search(r"([A-z_]+)\w*+\((.*)\)")
+            if functionAssignment:
+                raise SyntaxError("Custom Functions are not supported at this time")
+            else:
+                newVar = self.evaluate(assignmentItems[1])
+                self.vars[assignmentItems[0]] = newVar
+                return newVar
+
+                
         tokens = []
         currentTokenType = None
         currentToken = []
