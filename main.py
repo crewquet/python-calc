@@ -2,7 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import math
 import re
 
-phi = (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2
+PHI = (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2
 
 class Calculator:
     
@@ -17,10 +17,10 @@ class Calculator:
         "Infinity": Decimal("Inf"),
         "Inf": Decimal("Inf"),
         "∞": Decimal("Inf"),
-        "phi": phi,
-        "Φ": phi,
-        "φ": phi,
-        "ϕ": phi,
+        "phi": PHI,
+        "Φ": PHI,
+        "φ": PHI,
+        "ϕ": PHI,
         "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
     }
     functions = {
