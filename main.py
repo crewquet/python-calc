@@ -2,6 +2,8 @@ from decimal import Decimal, ROUND_HALF_UP
 import math
 import re
 
+phi = (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2
+
 class Calculator:
     
     SIMPLE_OPERATORS = ["+", "-", "*", "/", "^"]
@@ -15,10 +17,10 @@ class Calculator:
         "Infinity": Decimal("Inf"),
         "Inf": Decimal("Inf"),
         "∞": Decimal("Inf"),
-        "phi": (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2,
-        "Φ": vars["phi"],
-        "φ": vars["phi"],
-        "ϕ": vars["phi"],
+        "phi": phi,
+        "Φ": phi,
+        "φ": phi,
+        "ϕ": phi,
         "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
     }
     functions = {
