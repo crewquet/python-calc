@@ -69,7 +69,6 @@ class Calculator:
         i = 0
         while i < len(tokens):
             if tokens[i] in self.functions.keys():
-                print(tokens[i+1])
                 nextToken = tokens[i+1] if type(tokens[i+1]) is tuple else (tokens[i+1],)
                 new_tokens.append(self.functions[tokens[i]](*nextToken))
                 i+=1
