@@ -1,3 +1,7 @@
+from decimal import Context, Decimal, ROUND_HALF_UP
+import math
+import re
+
 """
 -- Summary of how the Calculator Class works --
 Example: (9 + 12 + (6 / 3) ^ 7)
@@ -17,73 +21,68 @@ Example: (9 + 12 + (6 / 3) ^ 7)
 
 """
 class Calculator:
-    def __init__(self):
-        # Keeps track of which token we are currently reading
-        self.current_token = 0
-        
-    def evaluate(self, line):        
-        # Converts the input string into numbers and operators
-        tokens = self._tokenize(line)
-        
-        # Start reading from the first token
-        self.current_token = 0
-        
-        # Begin the recursive Calculation
-        answer = self._parse_expression(tokens)
-        
-        # If tokens are left over, the calculation was invalid
-        if self.current_token != len(tokens):
-            raise ValueError("Invalid calculation")
 
-        return answer
     
-    def _tokenize(self, line):
-        # Breaks the input into smaller pieces called tokens
-        """
-        Example:
-        "2 + 3 * 4" becomes:
-        [2, "+", 3, "*", 4]
-        """
-        tokens = []
-        index = 0
-        
-        #Continue until we reach the end of the input
-        while index < len(line):
-            character = line[index]
-            
-            #Ignore spaces
-            if character.isspace():
-                index += 1
-            
-            #Checks if the current character starts with a number
-            elif character.isdigit() or character == ".":
-                number = ""
-                decimal_points = 0
-            
-                #Continue collecting digits for this number
-                while (index < len(line) and (line[index].isdigit() or line[index] == ".")):
-                    if line[index] == ".":
-                        decimal_points += 1
-                    number += line[index]
-                    index += 1
-                # A number cannot contain more than one decimal point
-                if decimal_points > 1 or number == ".":
-                    raise ValueError("Invalid number")
+    SIMPLE_OPERATORS = ["+", "-", "*", "/", "^"]
 
-                # Store the number as either an integer or a float
-                if "." in number:
-                    tokens.append(float(number))
-                else:
-                    tokens.append(int(number))
-            #Stores valid operators and parentheses
-            elif character in "+-*/^()":
-                tokens.append(character)
-                index += 1
-            #Reject unknown characters
+    
+    def __init__(self):
+        self._characters_proccessed = 0
+        self.current_token = 0
+        self.context = Context()
+        self.vars = {
+            "e": Decimal(math.e),
+            "pi": Decimal(math.pi),
+            "tau": Decimal(math.tau),
+            "Infinity": Decimal("Inf"),
+            "Inf": Decimal("Inf"),
+            "phi": (Decimal("1") + Decimal(math.sqrt(Decimal(5))))/2,
+            "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
+        }
+        self.functions = {
+            "sin": math.sin,
+            "cos": math.cos,
+            "tan": math.tan,
+            "arcsin": math.asin,
+            "arccos": math.acos,
+            "arctan": math.atan,
+            "abs": self.context.abs,
+            "round": lambda x, ndigits = Decimal("0"): x.quantize(Decimal(f'1E-{ndigits}'), rounding= ROUND_HALF_UP),
+            "ln": self.context.ln,
+            "log": lambda x, base = 10: math.log(x, base),
+            "sqrt": self.context.sqrt,
+            "cbrt": math.cbrt,
+            "exp": self.context.exp,
+            "ceil": math.ceil,
+            "quantize": self.context.quantize,
+            "remainder": self.context.remainder,
+            "pow": self.context.power,
+            "power": self.context.power,
+        }
+
+    def _parse_variables(self, tokens: list) -> list:
+        return [self.vars[token] if token in self.vars.keys() else token for token in tokens]
+
+    def _parse_functions(self, tokens: list) -> list:
+        new_tokens = []
+        i = 0
+        while i < len(tokens):
+            if tokens[i] in self.functions.keys():
+                nextToken = tokens[i+1] if type(tokens[i+1]) is tuple else (tokens[i+1],)
+                new_tokens.append(self.functions[tokens[i]](*nextToken))
+                i+=1
             else:
-                raise ValueError(f"Invalid Character: {character}")
-            
-        return tokens 
+                new_tokens.append(tokens[i])
+            i+=1
+        return new_tokens
+    
+    def _evaluate_tokens(self, tokens: list) -> tuple | Decimal:
+        output = tuple(tokens)
+        output = self._parse_variables(output)
+        output = self._parse_functions(output)
+        self.current_token = 0
+        return self._parse_expression(output)
+
     def _parse_expression(self, tokens):
         """
         Handles addition and subtraction.
@@ -174,8 +173,19 @@ class Calculator:
             return -self._parse_factor(tokens)
 
         # If there is no sign, check for an exponent or number
-        return self._parse_power(tokens)
-    
+        return self._parse_juxtaposition(tokens)
+    def _parse_juxtaposition(self, tokens):
+        result = self._parse_power(tokens)
+        
+        while self.current_token < len(tokens):
+            token = tokens[self.current_token]
+            
+            if isinstance(token, (Decimal, int, float)):
+                result *= self._parse_power(tokens)
+            else:
+                break
+
+        return result
     def _parse_power(self, tokens):
         # Handles exponents.  EX: 2 ^ 3 = 8
         # Get the number on the left side of the exponent
@@ -193,47 +203,128 @@ class Calculator:
             result **= self._parse_factor(tokens)
 
         return result
+
     def _parse_primary(self, tokens):
-        # Handles basic values and parentheses.
-        # Examples: (2 + 3)
         if self.current_token >= len(tokens):
-            raise ValueError("Expected a number or parentheses")
+            raise ValueError("Expected a number")
+
         token = tokens[self.current_token]
-        
-        # If we find an opening parenthesis
-        if token == "(":
-            # Move past the opening parenthesis
-            self.current_token += 1
 
-            # Recursively calculate everything inside parentheses
-            result = self._parse_expression(tokens)
-
-            # Make sure a closing parenthesis exists
-            if (
-                self.current_token >= len(tokens)
-                or tokens[self.current_token] != ")"
-            ):
-                raise ValueError("Missing closing parenthesis")
-
-            # Move past the closing parenthesis
-            self.current_token += 1
-
-            return result
-
-        # If the token is a number, return it
-        if isinstance(token, (int, float)):
+        if isinstance(token, (Decimal, int, float)):
             self.current_token += 1
             return token
 
-        # Anything else is invalid
-        raise ValueError(f"Unexpected token: {token}")
+        raise ValueError(f"Invalid token: {token}")
+    
+    def evaluate(self, line: str, reset = True) -> Decimal:
+        equal_sign_count = len([i for i, c in enumerate(line) if c == "="])
+        if equal_sign_count > 1:
+            raise SyntaxError("An expression may contain only 1 equals sign")
+        if equal_sign_count == 1:
+            assignment_items = line.split("=")
+            function_assignment = re.search(r"([A-z_]+)\w*+\((.*)\)", line)
+            if function_assignment:
+                raise SyntaxError("Custom Functions are not supported at this time")
+            else:
+                new_var = self.evaluate(assignment_items[1])
+                self.vars[assignment_items[0]] = new_var
+                return new_var
+
+                
+        tokens = []
+        current_token_type = None
+        current_token = []
+        # tokenWorkbench: dict[str | None, list[str]] = {"type": None, "token": []}
+        if reset:
+            self._characters_proccessed = 0
+        def push():
+            nonlocal current_token_type
+            nonlocal current_token
+            if current_token_type == "Number":
+                tokens.append(Decimal("".join(current_token)))
+                current_token_type = None
+                current_token = []
+                return
+            if current_token_type == "Operator":
+                tokens.append("".join(current_token))
+                current_token_type = None
+                current_token = []
+                return
+            if current_token_type == "String":
+                tokens.append("".join(current_token))
+                current_token_type = None
+                current_token = []
+                return
+
+        def _possible_types(character: str) -> str:
+            if character.isnumeric() or character == ".":
+                return "Number"
+            if character in self.SIMPLE_OPERATORS:
+                return "Operator"
+            if character.isalpha():
+                return "String"
+            if character == "_":
+                if current_token_type is None: raise ValueError("Underscore must come after a number or string")
+                return current_token_type
+            raise ValueError("Invalid Character")
+
+
+        while self._characters_proccessed < len(line):
+            character = line[self._characters_proccessed]
+            if character.isspace():
+                self._characters_proccessed += 1
+                push()
+                continue
+            if character == ",":
+                self._characters_proccessed += 1
+                push()
+                tokens.append(",")
+                continue
+            if character == ")":
+                self._characters_proccessed += 1
+                push()
+                return self._evaluate_tokens(tokens)
+            if character == "(":
+                self._characters_proccessed += 1
+                push()
+                tokens.append(self.evaluate(line, reset=False))
+                continue
+            if current_token_type is not None and _possible_types(character) != current_token_type:
+                push()
+            if _possible_types(character) == "Operator":
+                self._characters_proccessed += 1
+                current_token_type = "Operator"
+                current_token.append(character)
+                continue
+            if _possible_types(character) == "Number":
+                self._characters_proccessed += 1
+                current_token_type = "Number"
+                current_token.append(character)
+                continue
+            if _possible_types(character) == "String":
+                self._characters_proccessed += 1
+                current_token_type = "String"
+                current_token.append(character)
+                continue
+
+        if current_token: push()
+
+
+            
+
+
+        return self._evaluate_tokens(tokens)
+    
 
 if __name__ == "__main__":
     c = Calculator()
     try:
         # Enter your calculation and evaluate it
-        enter_calculation = c.evaluate(input("Enter your calculation here: "))
-        print(f"{enter_calculation}")
+        while True:
+            enter_calculation = input('Enter your calculation here (or type "exit" to finish): ')
+            if enter_calculation.lower() == "exit":
+                break
+            print(f"{c.evaluate(enter_calculation)}")
     except (ValueError, ZeroDivisionError) as error:
         # Display an error instead of crashing
         print(f"Error: {error}")
