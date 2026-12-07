@@ -40,26 +40,34 @@ class Calculator:
             "silver_ratio": Decimal("1") + Decimal(math.sqrt(Decimal(2)))
         }
         self.functions = {
-            "sin": math.sin,
-            "cos": math.cos,
-            "tan": math.tan,
-            "arcsin": math.asin,
-            "arccos": math.acos,
-            "arctan": math.atan,
+            "sin": lambda x : self._decimal_math(math.sin, x),
+            "cos": lambda x : self._decimal_math(math.cos, x),
+            "tan": lambda x : self._decimal_math(math.tan, x),
+            "arcsin": lambda x: self._decimal_math(math.asin, x),
+            "arccos": lambda x: self._decimal_math(math.acos, x),
+            "arctan": lambda x: self._decimal_math(math.atan, x),
             "abs": self.context.abs,
-            "round": lambda x, ndigits = Decimal("0"): x.quantize(Decimal(f'1E-{ndigits}'), rounding= ROUND_HALF_UP),
+            "round": lambda x, ndigits=Decimal("0"):
+                    x.quantize(
+                        Decimal(f"1E-{int(ndigits)}"),
+                        rounding=ROUND_HALF_UP
+                    ),
             "ln": self.context.ln,
-            "log": lambda x, base = 10: math.log(x, base),
+            "log": lambda x, base=10: Decimal(str(math.log(float(x), float(base)))),
             "sqrt": self.context.sqrt,
-            "cbrt": math.cbrt,
+            "cbrt": lambda x: Decimal(str(math.cbrt(float(x)))),
             "exp": self.context.exp,
-            "ceil": math.ceil,
+            "ceil": lambda x: Decimal(math.ceil(x)),
             "quantize": self.context.quantize,
             "remainder": self.context.remainder,
             "pow": self.context.power,
             "power": self.context.power,
         }
 
+    # Decimal Math
+    def _decimal_math(self, function, value):
+        return Decimal(str(function(float(value))))
+    
     def _parse_variables(self, tokens: list) -> list:
         return [self.vars[token] if token in self.vars.keys() else token for token in tokens]
 
