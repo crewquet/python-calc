@@ -2,8 +2,6 @@ from decimal import Context, Decimal, ROUND_HALF_UP
 import math
 import re
 
-
-
 """
 -- Summary of how the Calculator Class works --
 Example: (9 + 12 + (6 / 3) ^ 7)
@@ -30,6 +28,7 @@ class Calculator:
     
     def __init__(self):
         self._characters_proccessed = 0
+        self.current_token = 0
         self.context = Context()
         self.vars = {
             "e": Decimal(math.e),
@@ -76,16 +75,13 @@ class Calculator:
                 new_tokens.append(tokens[i])
             i+=1
         return new_tokens
+    
     def _evaluate_tokens(self, tokens: list) -> tuple | Decimal:
         output = tuple(tokens)
         output = self._parse_variables(output)
         output = self._parse_functions(output)
-        # output = self._parse_power(output)
-        # output = self._parse_juxtaposition(output) # implicit multiplication
-        # output = self._parse_factor(output)
-        # output = self._parse_term(output)
-        # output = self._parse_expression(output)
-        return tuple([x for x in output if x != ","]) if "," in output else output[0]
+        self.current_token = 0
+        return self._parse_expression(output)
 
     def _parse_expression(self, tokens):
         """
@@ -177,8 +173,19 @@ class Calculator:
             return -self._parse_factor(tokens)
 
         # If there is no sign, check for an exponent or number
-        return self._parse_power(tokens)
-    
+        return self._parse_juxtaposition(tokens)
+    def _parse_juxtaposition(self, tokens):
+        result = self._parse_power(tokens)
+        
+        while self.current_token < len(tokens):
+            token = tokens[self.current_token]
+            
+            if isinstance(token, (Decimal, int, float)):
+                result *= self._parse_power(tokens)
+            else:
+                break
+
+        return result
     def _parse_power(self, tokens):
         # Handles exponents.  EX: 2 ^ 3 = 8
         # Get the number on the left side of the exponent
@@ -197,7 +204,18 @@ class Calculator:
 
         return result
 
+    def _parse_primary(self, tokens):
+        if self.current_token >= len(tokens):
+            raise ValueError("Expected a number")
 
+        token = tokens[self.current_token]
+
+        if isinstance(token, (Decimal, int, float)):
+            self.current_token += 1
+            return token
+
+        raise ValueError(f"Invalid token: {token}")
+    
     def evaluate(self, line: str, reset = True) -> Decimal:
         equal_sign_count = len([i for i, c in enumerate(line) if c == "="])
         if equal_sign_count > 1:
